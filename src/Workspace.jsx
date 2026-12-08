@@ -1,0 +1,175 @@
+import React, { useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Float, RoundedBox, Line, OrbitControls } from "@react-three/drei";
+function Screen({ position = [0, 1, 0], rotation = [0, 0, 0], scale = 1 }) {
+  return (
+    <group position={position} rotation={rotation} scale={scale}>
+      <RoundedBox args={[3.3, 2.05, 0.13]} radius={0.09}>
+        <meshStandardMaterial color="#11212e" metalness={0.7} roughness={0.3} />
+      </RoundedBox>
+      <mesh position={[0, 0, 0.075]}>
+        <planeGeometry args={[3.1, 1.83]} />
+        <meshBasicMaterial color="#0a1824" />
+      </mesh>
+      {Array.from({ length: 9 }, (_, i) => (
+        <group key={i} position={[-1.35, 0.65 - i * 0.15, 0.09]}>
+          <mesh position={[0.08, 0, 0]}>
+            <planeGeometry args={[0.15, 0.025]} />
+            <meshBasicMaterial color="#4a6779" />
+          </mesh>
+          <mesh position={[0.4 + (i % 3) * 0.12, 0, 0]}>
+            <planeGeometry args={[0.35 + (i % 3) * 0.24, 0.025]} />
+            <meshBasicMaterial color={i % 3 === 0 ? "#af9cff" : "#7df4d3"} />
+          </mesh>
+          <mesh position={[1.1 + (i % 2) * 0.14, 0, 0]}>
+            <planeGeometry args={[0.25 + (i % 2) * 0.25, 0.025]} />
+            <meshBasicMaterial color="#57768e" />
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[0, -1.2, 0]}>
+        <boxGeometry args={[0.1, 0.45, 0.1]} />
+        <meshStandardMaterial color="#547b8e" />
+      </mesh>
+      <mesh position={[0, -1.42, 0]}>
+        <boxGeometry args={[0.8, 0.04, 0.5]} />
+        <meshStandardMaterial color="#3c596b" />
+      </mesh>
+    </group>
+  );
+}
+function Rig() {
+  const group = useRef();
+  useFrame(({ clock }) => {
+    if (group.current)
+      group.current.rotation.y = Math.sin(clock.elapsedTime * 0.18) * 0.06;
+  });
+  return (
+    <group ref={group} rotation={[0, -0.38, 0]} position={[0, -0.15, 0]}>
+      <RoundedBox args={[6, 0.16, 3.4]} radius={0.1} position={[0, -0.7, 0]}>
+        <meshStandardMaterial
+          color="#172a38"
+          metalness={0.7}
+          roughness={0.25}
+        />
+      </RoundedBox>
+      <Line
+        points={[
+          [-3, -0.61, 1.7],
+          [3, -0.61, 1.7],
+          [3, -0.61, -1.7],
+          [-3, -0.61, -1.7],
+          [-3, -0.61, 1.7],
+        ]}
+        color="#63decf"
+        lineWidth={1.4}
+      />
+      <Screen position={[0.1, 0.85, -0.7]} />
+      <Screen
+        position={[-2.05, 0.45, -0.1]}
+        rotation={[0, 0.5, 0]}
+        scale={0.65}
+      />
+      <group position={[0.2, -0.56, 0.8]}>
+        <RoundedBox args={[2.25, 0.08, 0.8]} radius={0.05}>
+          <meshStandardMaterial color="#223d4b" />
+        </RoundedBox>
+        {Array.from({ length: 40 }, (_, i) => (
+          <mesh
+            key={i}
+            position={[
+              -0.95 + (i % 10) * 0.21,
+              0.055,
+              -0.24 + Math.floor(i / 10) * 0.16,
+            ]}
+          >
+            <boxGeometry args={[0.16, 0.025, 0.11]} />
+            <meshStandardMaterial
+              color={i % 7 === 0 ? "#9e95cc" : "#5f8493"}
+              emissive="#3c7a83"
+              emissiveIntensity={0.25}
+            />
+          </mesh>
+        ))}
+      </group>
+      <RoundedBox
+        args={[0.35, 0.12, 0.55]}
+        radius={0.1}
+        position={[1.85, -0.53, 0.8]}
+      >
+        <meshStandardMaterial color="#86a5ad" />
+      </RoundedBox>
+      <group position={[2.15, 0.1, -0.55]}>
+        <RoundedBox args={[0.7, 1.4, 0.9]} radius={0.08}>
+          <meshStandardMaterial
+            color="#152432"
+            metalness={0.5}
+            roughness={0.3}
+          />
+        </RoundedBox>
+        {[-0.24, 0.24].map((y) => (
+          <mesh key={y} position={[0, y, 0.46]} rotation={[0, 0, 0]}>
+            <torusGeometry args={[0.19, 0.02, 8, 32]} />
+            <meshBasicMaterial color="#b299ff" />
+          </mesh>
+        ))}
+      </group>
+      <Float speed={1.7} rotationIntensity={0.4} floatIntensity={0.35}>
+        <mesh position={[2.5, 2.2, -0.7]}>
+          <icosahedronGeometry args={[0.4, 0]} />
+          <meshStandardMaterial
+            color="#99f5e0"
+            wireframe
+            emissive="#54a899"
+            emissiveIntensity={0.6}
+          />
+        </mesh>
+      </Float>
+      <Float speed={1.3} floatIntensity={0.2}>
+        <group position={[-2.1, 2.05, -0.8]}>
+          <mesh>
+            <boxGeometry args={[1.25, 0.48, 0.04]} />
+            <meshStandardMaterial color="#182736" transparent opacity={0.85} />
+          </mesh>
+          <Line
+            points={[
+              [-0.45, 0, 0.04],
+              [-0.15, 0, 0.04],
+              [0, 0.12, 0.04],
+              [0.2, -0.08, 0.04],
+              [0.45, 0.08, 0.04],
+            ]}
+            color="#b9a4ff"
+            lineWidth={2}
+          />
+        </group>
+      </Float>
+      <mesh position={[0, -0.95, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[3.5, 3.515, 96]} />
+        <meshBasicMaterial color="#376370" transparent opacity={0.6} />
+      </mesh>
+    </group>
+  );
+}
+export default function Workspace() {
+  return (
+    <Canvas
+      dpr={[1, 1.5]}
+      camera={{ position: [7, 5.2, 8], fov: 39 }}
+      gl={{ antialias: true, powerPreference: "low-power" }}
+    >
+      <ambientLight intensity={1.2} />
+      <directionalLight position={[3, 6, 4]} intensity={2} color="#b9fff2" />
+      <pointLight position={[-3, 3, 2]} intensity={20} color="#9181ff" />
+      <Rig />
+      <OrbitControls
+        enableZoom={false}
+        enablePan={false}
+        minPolarAngle={0.8}
+        maxPolarAngle={1.3}
+        minAzimuthAngle={0.2}
+        maxAzimuthAngle={1.1}
+      />
+    </Canvas>
+  );
+}
