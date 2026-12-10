@@ -1,3 +1,4 @@
+import CatalogEditor from "./CatalogEditor";
 import React, { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -185,7 +186,7 @@ export default function Admin() {
         setForm(initialForm("settings", s || initialSettings));
       } else if (section === "media") {
         setItems(await api("/admin/media"));
-      } else if (section !== "security") {
+      } else if (section !== "security" && section !== "catalog") {
         const result = await api(`/admin/${section}?page=${page}`);
         setItems(result.items);
         setTotal(result.total);
@@ -374,7 +375,8 @@ export default function Admin() {
             <small>
               {editing.company} · {editing.service}
             </small>
-            <p className="preserve-lines">{editing.message}</p>
+              {editing.order && <p className="order-state">Order {editing._id} · {editing.order.mode} · {editing.order.payment}</p>}
+              <p className="preserve-lines">{editing.message}</p>
             <button
               type="button"
               className="button secondary"
@@ -607,6 +609,7 @@ export default function Admin() {
             <LayoutDashboard size={18} />
             Overview
           </button>
+          <button className={section === "catalog" ? "active" : ""} onClick={() => navigate("catalog")}><LayoutDashboard size={18}/>Project shop</button>
           {Object.entries(definitions).map(([key, d]) => (
             <button
               key={key}
@@ -648,6 +651,7 @@ export default function Admin() {
               {definitions[section]?.label ||
                 {
                   overview: "Workspace overview",
+                  catalog:"Project shop",
                   media: "Media library",
                   security: "Account security",
                 }[section]}
@@ -711,6 +715,7 @@ export default function Admin() {
                 </div>
               </>
             )}
+            {section === "catalog" && <CatalogEditor/>}
             {section === "settings" && renderForm()}
             {section === "security" && (
               <form className="editor-form" onSubmit={changePassword}>

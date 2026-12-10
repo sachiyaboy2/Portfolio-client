@@ -15,9 +15,7 @@ export async function api(path, options = {}) {
   });
   const data = await response
     .json()
-    .catch(() => ({
-      error: "The server is unavailable. Please try again later.",
-    }));
+    .catch(() => { throw new Error("The server is unavailable. Please try again later."); });
   if (!response.ok) throw new Error(data.error || "Request failed");
   if (data.csrf) csrf = data.csrf;
   return data;

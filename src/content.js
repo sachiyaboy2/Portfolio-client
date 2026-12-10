@@ -1,3 +1,4 @@
+import { products } from "./projects";
 export const initialSettings = {
   heroTitle: "Ideas, engineered.\nExperiences, elevated.",
   heroDescription:
@@ -10,32 +11,16 @@ export const initialSettings = {
   linkedin: "",
   availability: "Open to project conversations",
 };
-export const initialProjects = [
-  "Jobelza",
-  "Hotel Management",
-  "POS",
-  "Tuition Management",
-  "Daily Loan Management",
-  "NariCraft",
-].map((title, i) => ({
-  _id: `preview-${i}`,
-  title,
-  slug: title.toLowerCase().replaceAll(" ", "-"),
-  category: [
-    "Web application",
-    "Business software",
-    "Business software",
-    "Education",
-    "Business software",
-    "Web application",
-  ][i],
-  summary:
-    "A project in the VEXA Studio portfolio. A detailed case study will be added soon.",
-  description:
-    "Project details, screenshots and a live link are being prepared.",
+export const initialProjects = products.map((p, order) => ({
+  _id: p.id,
+  title: p.title,
+  slug: p.aliases[0],
+  category: p.category,
+  summary: p.description,
+  description: p.description,
   images: [],
-  stack: [],
-  order: i,
+  stack: ["React", "Express", "MongoDB"],
+  order,
 }));
 export const initialServices = [
   [

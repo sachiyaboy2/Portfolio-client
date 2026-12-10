@@ -1,3 +1,4 @@
+import ProjectArt from "./ProjectArt";
 import React, {
   useState,
   useEffect,
@@ -50,54 +51,8 @@ function StaticScene() {
     </div>
   );
 }
-function ProjectArt({ index = 0, title }) {
-  return (
-    <div className={`project-art art-${index % 6}`} aria-hidden="true">
-      <div className="mock-window">
-        <div className="mock-top">
-          <i />
-          <i />
-          <i />
-          <span>{title.toLowerCase().replaceAll(" ", "")}.workspace</span>
-        </div>
-        <div className="mock-body">
-          <aside>
-            <div className="mock-logo">{title[0]}</div>
-            <b />
-            <b />
-            <b />
-            <b />
-          </aside>
-          <div className="mock-content">
-            <small>WORKSPACE / OVERVIEW</small>
-            <strong>{title}</strong>
-            <div className="mock-stats">
-              <i />
-              <i />
-              <i />
-            </div>
-            <div className="mock-chart">
-              {[30, 50, 38, 70, 55, 84, 65, 95, 80, 110, 97, 125].map(
-                (h, i) => (
-                  <b key={i} style={{ height: h }} />
-                ),
-              )}
-            </div>
-            <div className="mock-lines">
-              <i />
-              <i />
-              <i />
-            </div>
-          </div>
-        </div>
-      </div>
-      <span className="concept-label">
-        CONCEPT VISUAL · NOT A PRODUCT SCREENSHOT
-      </span>
-    </div>
-  );
-}
 function ProjectDialog({ project, onClose }) {
+  const shopProductId = project.shopProductId;
   const ref = useRef();
   const [image, setImage] = useState(0);
   useEffect(() => {
@@ -156,6 +111,7 @@ function ProjectDialog({ project, onClose }) {
         ))}
       </div>
       <div className="dialog-links">
+        {shopProductId && <a className="button primary" href={"/projects?get="+shopProductId}>Get this project <ArrowUpRight size={16}/></a>}
         {project.demoUrl && (
           <a
             className="button"
@@ -276,6 +232,7 @@ export default function Portfolio() {
               {name}
             </a>
           ))}
+          <a href="/projects">Projects</a>
           <a
             className="nav-contact"
             href="#contact"
@@ -296,7 +253,7 @@ export default function Portfolio() {
       <main id="main">
         <section className="hero">
           <div className="hero-grid" />
-          <div className="hero-copy">
+          <motion.div className="hero-copy" initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{duration:0.55}}>
             <div className="availability">
               <span /> {s.availability}
             </div>
@@ -310,8 +267,8 @@ export default function Portfolio() {
             </h1>
             <p>{s.heroDescription}</p>
             <div className="hero-actions">
-              <a className="button primary" href="#work">
-                Explore the work <ArrowUpRight size={18} />
+              <a className="button primary" href="/projects">
+                Explore projects <ArrowUpRight size={18} />
               </a>
               <a className="text-link" href="#contact">
                 Have an idea? <ArrowRight size={17} />
@@ -324,12 +281,12 @@ export default function Portfolio() {
                 <small>J.M. Sachintha Nirwan · Full-Stack Developer</small>
               </div>
             </div>
-          </div>
+          </motion.div>
           <div className="scene-wrap">
             <div className="scene-halo" />
             <div className="scene-label">
-              <span className="tiny-dot" /> THE VEXA WORKSPACE{" "}
-              <span>01 / 03D</span>
+              <span className="tiny-dot" /> INTERACTIVE WORKSPACE{" "}
+              <span>3D</span>
             </div>
             <div className="scene">
               {scene ? (
@@ -361,7 +318,7 @@ export default function Portfolio() {
           <div className="hero-bottom">
             <span>DESIGN WITH INTENT. BUILD WITH CARE.</span>
             <a href="#work">
-              SCROLL TO DISCOVER <span>↓</span>
+              SCROLL TO DISCOVER ↓
             </a>
           </div>
         </section>

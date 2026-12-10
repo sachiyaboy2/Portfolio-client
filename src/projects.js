@@ -1,0 +1,100 @@
+export const products = [
+  {
+    id: "dining",
+    title: "Hotel Dining",
+    category: "Hospitality",
+    color: "#ffb393",
+    glyph: "Dining",
+    heading: "Table service",
+    items: ["Terrace · Table 04", "Garden · Table 08", "Lounge · Table 12"],
+    action: "Reserve table",
+    done: "Table reserved",
+    description:
+      "Connect table reservations, kitchen tickets, stock and billing in one restaurant workspace.",
+    aliases: ["hotel-management", "hotel-dining"],
+  },
+  {
+    id: "naricraft",
+    title: "NariCraft",
+    category: "Commerce",
+    color: "#f3bbdf",
+    glyph: "Dress",
+    heading: "Custom garment",
+    items: ["Saree jacket", "Evening frock", "Crop top"],
+    action: "Save design",
+    done: "Design saved",
+    description:
+      "An image-led fashion storefront with custom garment orders and saved measurement profiles.",
+    aliases: ["naricraft", "nari-craft"],
+  },
+  {
+    id: "zavlea",
+    title: "Zavlea LMS",
+    category: "Education",
+    color: "#c0adff",
+    glyph: "Book",
+    heading: "Learning room",
+    items: ["Design foundations", "Working with colour", "Building a layout"],
+    action: "Complete lesson",
+    done: "Lesson complete",
+    description:
+      "A bilingual learning platform with academy branding, enrolment and role-specific portals.",
+    aliases: ["zavlea", "saas-lms", "zavlea-lms"],
+  },
+  {
+    id: "pos",
+    title: "Retail POS",
+    category: "Commerce",
+    color: "#9cebd8",
+    glyph: "Scan",
+    heading: "Checkout counter",
+    items: ["Tea · 100 g", "Arabica · 250 g", "Cocoa · 500 g"],
+    action: "Add to bill",
+    done: "Added to bill",
+    description:
+      "Barcode checkout, measured quantities and receipts for a busy retail counter.",
+    aliases: ["pos", "retail-pos"],
+  },
+  {
+    id: "jobelza",
+    title: "Jobelza",
+    category: "Recruitment",
+    color: "#9ccffa",
+    glyph: "Briefcase",
+    heading: "Open roles",
+    items: ["Frontend developer", "Product designer", "Operations lead"],
+    action: "Save vacancy",
+    done: "Vacancy saved",
+    description:
+      "A recruitment portal linking job seekers, hiring teams and administrators.",
+    aliases: ["jobelza"],
+  },
+  {
+    id: "vexa",
+    title: "Vexa Studio",
+    category: "Portfolio",
+    color: "#c9ef99",
+    glyph: "Layers",
+    heading: "Portfolio editor",
+    items: ["Selected work", "Studio services", "About the studio"],
+    action: "Feature section",
+    done: "Section featured",
+    description:
+      "A creative developer portfolio with a 3D workspace and a private content dashboard.",
+    aliases: ["vexa-studio", "vexa"],
+  },
+];
+export const plans = [
+  ["source", "Buy source code", "Run and edit the project for one business."],
+  [
+    "launch",
+    "Launch my business",
+    "Get a quote for branding, deployment and hosting.",
+  ],
+  [
+    "agency",
+    "Discuss licensing",
+    "Request agency resale or exclusive product rights.",
+  ],
+];
+export const money = (n) => "LKR " + n.toLocaleString("en-LK");

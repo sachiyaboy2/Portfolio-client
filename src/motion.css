@@ -1,0 +1,552 @@
+/* ============================================================
+   VEXA — Motion UI layer
+   Premium animated front-end: aurora, grain, cursor glow,
+   scroll progress, masked word reveals, tilt cards, marquee.
+   ============================================================ */
+
+:root {
+  --mx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mx-ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --mx-mint: #b4f7db;
+  --mx-violet: #b7a8ff;
+  --mx-blush: #f3bbdf;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  isolation: isolate;
+}
+
+/* ---- animated aurora backdrop -------------------------------- */
+.mx-aurora {
+  position: fixed;
+  inset: -25%;
+  z-index: -3;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 42% at 18% 18%, rgba(99, 196, 207, 0.18), transparent 62%),
+    radial-gradient(34% 38% at 82% 26%, rgba(150, 128, 255, 0.15), transparent 60%),
+    radial-gradient(42% 44% at 52% 88%, rgba(180, 247, 219, 0.11), transparent 62%);
+  filter: blur(46px);
+  animation: mx-drift 22s ease-in-out infinite alternate;
+}
+
+@keyframes mx-drift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, 2%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-1%, 3%, 0) scale(1.02);
+  }
+}
+
+/* ---- film grain ---------------------------------------------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0.032;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* ---- scroll progress ----------------------------------------- */
+.mx-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--mx-mint), var(--mx-violet), var(--mx-blush));
+  box-shadow: 0 0 18px rgba(180, 247, 219, 0.55);
+  z-index: 10000;
+}
+
+/* ---- cursor glow --------------------------------------------- */
+.mx-cursor-glow {
+  position: fixed;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(180, 247, 219, 0.1),
+    rgba(183, 168, 255, 0.06) 38%,
+    transparent 66%
+  );
+  filter: blur(12px);
+  opacity: 0.9;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .mx-cursor-glow {
+    display: none;
+  }
+}
+
+/* ---- sticky header ------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 14px;
+  z-index: 60;
+  will-change: transform;
+}
+
+/* ---- masked word reveal -------------------------------------- */
+.mx-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.mx-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.mx-hero-title {
+  font-size: clamp(40px, 4.45vw, 64px);
+  letter-spacing: -3.5px;
+  line-height: 1.13;
+  margin-top: 27px;
+  font-weight: 550;
+}
+
+.mx-hero-title .mx-word {
+  padding-right: 0.24em;
+}
+
+/* ---- hero parallax scene ------------------------------------- */
+.mx-scene-parallax {
+  will-change: transform;
+}
+
+/* ---- floating tags ------------------------------------------- */
+.mx-float {
+  animation: mx-float 6s ease-in-out infinite;
+}
+
+.mx-float-slow {
+  animation: mx-float 9s ease-in-out infinite reverse;
+}
+
+@keyframes mx-float {
+  0%,
+  100% {
+    transform: translateY(-4px) rotate(var(--mx-rot, 0deg));
+  }
+  50% {
+    transform: translateY(6px) rotate(var(--mx-rot, 0deg));
+  }
+}
+
+/* ---- magnetic ------------------------------------------------ */
+.mx-magnetic {
+  display: inline-flex;
+  will-change: transform;
+}
+
+/* ---- marquee ------------------------------------------------- */
+.mx-marquee {
+  overflow: hidden;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.mx-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  width: max-content;
+  padding-right: 48px;
+  animation: mx-marquee 26s linear infinite;
+}
+
+.mx-marquee:hover .mx-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes mx-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---- tilt cards ---------------------------------------------- */
+.mx-tilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.mx-tilt .project-cover {
+  transform: translateZ(24px);
+}
+
+.mx-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s var(--mx-ease);
+  background: radial-gradient(
+    260px circle at var(--mx-x, 50%) var(--mx-y, 50%),
+    rgba(255, 255, 255, 0.14),
+    transparent 62%
+  );
+  z-index: 3;
+}
+
+.mx-tilt:hover .mx-shine {
+  opacity: 1;
+}
+
+/* ---- section reveal helpers ---------------------------------- */
+.mx-reveal {
+  will-change: transform, opacity;
+}
+
+.mx-section-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(180, 247, 219, 0.5), transparent);
+  transform-origin: 0 50%;
+}
+
+/* ---- dialog -------------------------------------------------- */
+.project-dialog[open] {
+  animation: mx-dialog-in 0.45s var(--mx-ease) both;
+}
+
+.project-dialog::backdrop {
+  animation: mx-fade-in 0.35s ease both;
+  background: rgba(4, 7, 11, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+@keyframes mx-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mx-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- accordion ----------------------------------------------- */
+.mx-accordion {
+  overflow: hidden;
+}
+
+/* ---- success check ------------------------------------------- */
+.mx-check-ring {
+  filter: drop-shadow(0 0 18px rgba(180, 247, 219, 0.45));
+}
+
+/* ---- buttons ------------------------------------------------- */
+.mx-btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.mx-btn-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--mx-ease);
+}
+
+.mx-btn-sheen:hover::before {
+  transform: translateX(120%);
+}
+
+/* ---- pulse dot ----------------------------------------------- */
+.mx-pulse {
+  position: relative;
+}
+
+.mx-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid rgba(180, 247, 219, 0.55);
+  animation: mx-ping 2.2s var(--mx-ease-soft) infinite;
+}
+
+@keyframes mx-ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  80%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* ---- loader -------------------------------------------------- */
+.mx-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(99, 196, 207, 0.12), transparent 70%),
+    #070a0f;
+}
+
+.mx-loader-mark {
+  display: grid;
+  place-items: center;
+  gap: 22px;
+}
+
+.mx-loader-word {
+  font-size: 11px;
+  letter-spacing: 8px;
+  color: #b9c6cf;
+  text-transform: uppercase;
+}
+
+.mx-loader-bar {
+  width: 160px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.mx-loader-bar b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--mx-mint), var(--mx-violet));
+}
+
+/* ---- hero copy entrance -------------------------------------- */
+.mx-stagger > * {
+  will-change: transform, opacity;
+}
+
+/* ---- scroll cue ---------------------------------------------- */
+.mx-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mx-scroll-cue i {
+  display: block;
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(rgba(180, 247, 219, 0.8), transparent);
+  animation: mx-cue 1.8s ease-in-out infinite;
+}
+
+@keyframes mx-cue {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* ---- service rows hover -------------------------------------- */
+.service-row {
+  transition:
+    background 0.35s var(--mx-ease),
+    border-color 0.35s var(--mx-ease);
+}
+
+.service-row:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* ---- project card hover lift --------------------------------- */
+.project-card {
+  transition:
+    transform 0.45s var(--mx-ease),
+    border-color 0.45s var(--mx-ease),
+    box-shadow 0.45s var(--mx-ease);
+}
+
+.project-card:hover {
+  border-color: rgba(180, 247, 219, 0.35);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- section soft glow --------------------------------------- */
+.mx-soft-glow {
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(80px);
+  opacity: 0.35;
+  z-index: -1;
+}
+
+/* ---- reduced motion ------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .mx-aurora,
+  .mx-cursor-glow,
+  .mx-float,
+  .mx-float-slow,
+  .mx-marquee-track {
+    animation: none !important;
+  }
+}
+
+/* ---- stat band ----------------------------------------------- */
+.mx-stats {
+  width: min(calc(100% - 48px), 1264px);
+  margin: 4px auto 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.mx-stat {
+  padding: 32px clamp(14px, 3vw, 34px) 24px;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mx-stat:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.mx-stat strong {
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  background: linear-gradient(120deg, #f2f7f5 12%, #b4f7db 58%, #b7a8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mx-stat > span {
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #7d8a99;
+}
+
+/* ---- stack marquee inside band ------------------------------- */
+.stack-band > .mx-marquee {
+  justify-content: flex-start;
+  gap: 0;
+}
+
+.stack-band .mx-marquee-track b {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* ---- hero heading -------------------------------------------- */
+.hero .mx-hero-title {
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.mx-hero-title .mx-word:last-child {
+  padding-right: 0;
+}
+
+/* ---- contact spark ------------------------------------------- */
+.contact-section .contact-spark {
+  display: inline-block;
+  font-size: clamp(34px, 4vw, 54px);
+  margin: 0 0 0 12px;
+  vertical-align: -0.06em;
+  background: linear-gradient(100deg, var(--mx-mint), var(--mx-violet));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(180, 247, 219, 0.35));
+}
+
+/* ---- mobile polish ------------------------------------------- */
+@media (max-width: 800px) {
+  .mx-hero-title {
+    letter-spacing: -2px;
+  }
+
+  .mx-marquee-track {
+    gap: 30px;
+    padding-right: 30px;
+  }
+
+  .mx-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mx-stat {
+    padding: 24px 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .mx-stat:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .mx-stat:nth-child(1),
+  .mx-stat:nth-child(2) {
+    border-top: 0;
+  }
+}

@@ -1,6 +1,40 @@
 import React, { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, RoundedBox, Line, OrbitControls } from "@react-three/drei";
+function GlassLayers() {
+  const layers = useRef();
+  useFrame(({ clock }) => {
+    layers.current.rotation.y =
+      0.32 + Math.sin(clock.elapsedTime * 0.45) * 0.22;
+    layers.current.position.y = 2.3 + Math.sin(clock.elapsedTime * 0.75) * 0.12;
+  });
+  return (
+    <group
+      ref={layers}
+      position={[-2.1, 2.3, -0.9]}
+      rotation={[0.14, 0.32, -0.18]}
+    >
+      {["#a9a2fc", "#81dfed", "#bcf8d8"].map((tint, i) => (
+        <RoundedBox
+          key={tint}
+          args={[1.26, 0.84, 0.085]}
+          radius={0.085}
+          position={[i * 0.08, i * 0.05, i * 0.18]}
+        >
+          <meshPhysicalMaterial
+            color={tint}
+            transparent
+            opacity={0.42}
+            metalness={0.26}
+            roughness={0.14}
+            clearcoat={1}
+            depthWrite={false}
+          />
+        </RoundedBox>
+      ))}
+    </group>
+  );
+}
 function Screen({ position = [0, 1, 0], rotation = [0, 0, 0], scale = 1 }) {
   return (
     <group position={position} rotation={rotation} scale={scale}>
@@ -162,6 +196,7 @@ export default function Workspace() {
       <directionalLight position={[3, 6, 4]} intensity={2} color="#b9fff2" />
       <pointLight position={[-3, 3, 2]} intensity={20} color="#9181ff" />
       <Rig />
+      <GlassLayers />
       <OrbitControls
         enableZoom={false}
         enablePan={false}
