@@ -580,3 +580,61 @@ body {
   width: 100%;
   object-fit: cover;
 }
+
+/* The same screen artwork lights the live workstation and its still view. */
+.hero {
+  --light-x: 72%;
+  --light-y: 45%;
+  --light-hue: 183;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 42% 62% at var(--light-x) var(--light-y), hsl(var(--light-hue) 80% 58% / .22), transparent 85%),
+    radial-gradient(ellipse at 84% 24%, #8676df22, transparent 60%);
+  mask-image: linear-gradient(to bottom, transparent, black 9%, black 81%, transparent);
+}
+.scene-wrap {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 78% 23%, #8876de38, transparent 57%),
+    radial-gradient(ellipse at 24% 83%, #41d5b632, transparent 52%),
+    linear-gradient(135deg, #192b39dd, #0c1524ed 64%, #211f38db);
+}
+.scene-halo {
+  inset: auto 5% 8%;
+  height: 44%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, hsl(var(--light-hue) 70% 58% / .34), transparent 69%);
+  filter: blur(10px);
+}
+.scene-label, .scene-caption { z-index: 1; }
+.scene-label { position: relative; pointer-events: none; }
+.scene-caption button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+.scene { inset: 30px 0 34px; }
+.static-workspace { inset: 5% 5% 4%; }
+.static-monitor {
+  position: relative;
+  width: min(76%, 370px);
+  padding: 5px 5px 9px;
+  border: 1px solid #91b9c0;
+  background: linear-gradient(155deg, #6b8891, #101923 22%, #293847 90%, #8ca9ab);
+  transform: perspective(800px) rotateY(-14deg) rotateX(5deg) rotateZ(-2deg);
+  box-shadow: 4px 5px 0 #192733, 0 12px 35px #02091185;
+}
+.static-monitor img { width: 100%; display: block; border-radius: 4px; }
+.static-monitor::after {
+  content: "";
+  position: absolute;
+  width: 14%; height: 13px; top: 100%; left: 43%;
+  background: linear-gradient(90deg, #1a2833, #5d7581, #243947);
+}
+.static-keyboard { flex: 0 0 auto; height: 35px; width: 49%; margin-top: 17px; }
+@media (max-width: 600px) {
+  .scene { inset: 30px 0; }
+  .static-monitor { width: min(84%, 320px); }
+}

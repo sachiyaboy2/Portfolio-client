@@ -1,3 +1,4 @@
+import { WhatsAppInput, WhatsAppLink } from "./WhatsApp";
 import ProjectArt from "./ProjectArt";
 import React, {
   useState,
@@ -32,6 +33,9 @@ class SceneBoundary extends Component {
   static getDerivedStateFromError() {
     return { failed: true };
   }
+  componentDidCatch() {
+    this.props.onFail();
+  }
   render() {
     return this.state.failed ? <StaticScene /> : this.props.children;
   }
@@ -40,12 +44,7 @@ function StaticScene() {
   return (
     <div className="static-workspace">
       <div className="static-monitor">
-        <span>vexa / workspace</span>
-        <pre>
-          {
-            "const idea = await discover();\n\nfunction buildWithPurpose() {\n  return {\n    thoughtful: true,\n    human: true\n  };\n}\n\nexport default yourNextChapter;"
-          }
-        </pre>
+        <img src="/workspace-display.webp" alt="Vexa Studio monitor with a luminous mint and violet waveform" />
       </div>
       <div className="static-keyboard" />
     </div>
@@ -155,6 +154,40 @@ export default function Portfolio() {
   const started = useRef(Date.now());
   const reduced = useReducedMotion();
   const [scene, setScene] = useState(false);
+  const [webGL, setWebGL] = useState(true);
+  const hero = useRef(null);
+  useEffect(() => {
+    if (reduced || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const el = hero.current;
+    let frame = 0, x = 0, y = 0;
+    function paint() {
+      frame = 0;
+      const rect = el.getBoundingClientRect();
+      const px = Math.max(0, Math.min(1, (x - rect.left) / rect.width));
+      const py = Math.max(0, Math.min(1, (y - rect.top) / rect.height));
+      el.style.setProperty("--light-x", px * 100 + "%");
+      el.style.setProperty("--light-y", py * 100 + "%");
+      el.style.setProperty("--light-hue", String(158 + Math.round(px * 118)));
+    }
+    function move(event) {
+      if (event.pointerType === "touch") return;
+      x = event.clientX;
+      y = event.clientY;
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+    function reset() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      for (const prop of ["--light-x", "--light-y", "--light-hue"]) el.style.removeProperty(prop);
+    }
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", reset);
+    return () => {
+      reset();
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", reset);
+    };
+  }, [reduced]);
   useEffect(() => {
     Promise.all([api("/public"), api("/auth/session")])
       .then(([d]) => {
@@ -174,9 +207,13 @@ export default function Portfolio() {
     const timer = setTimeout(() => {
       try {
         const c = document.createElement("canvas");
-        if (active && (c.getContext("webgl2") || c.getContext("webgl")))
-          setScene(true);
-      } catch {}
+        const gl = c.getContext("webgl2");
+        if (active) {
+          setWebGL(Boolean(gl));
+          setScene(Boolean(gl));
+        }
+        gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      } catch { if (active) setWebGL(false); }
     }, 300);
     return () => {
       active = false;
@@ -251,7 +288,7 @@ export default function Portfolio() {
         </button>
       </header>
       <main id="main">
-        <section className="hero">
+        <section className="hero" ref={hero}>
           <div className="hero-grid" />
           <motion.div className="hero-copy" initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{duration:0.55}}>
             <div className="availability">
@@ -285,12 +322,12 @@ export default function Portfolio() {
           <div className="scene-wrap">
             <div className="scene-halo" />
             <div className="scene-label">
-              <span className="tiny-dot" /> INTERACTIVE WORKSPACE{" "}
-              <span>3D</span>
+              <span className="tiny-dot" /> STUDIO WORKSPACE
+              <span>{scene ? "3D" : "STILL"}</span>
             </div>
             <div className="scene">
               {scene ? (
-                <SceneBoundary>
+                <SceneBoundary onFail={() => { setScene(false); setWebGL(false); }}>
                   <Suspense fallback={<StaticScene />}>
                     <Workspace />
                   </Suspense>
@@ -310,9 +347,9 @@ export default function Portfolio() {
                 <Command size={13} />{" "}
                 {scene ? "DRAG TO EXPLORE" : "BUILT WITH PURPOSE"}
               </span>
-              <button onClick={() => setScene(!scene)} aria-pressed={scene}>
-                {scene ? "Pause 3D" : "Enable 3D"} <span>↗</span>
-              </button>
+              {webGL && <button onClick={() => setScene(!scene)} aria-pressed={scene}>
+                {scene ? "Pause 3D" : "Enable 3D"}
+              </button>}
             </div>
           </div>
           <div className="hero-bottom">
@@ -568,20 +605,16 @@ export default function Portfolio() {
               <span className="tiny-dot" />
               {s.availability}
             </span>
-            {s.email && (
-              <a className="contact-address" href={`mailto:${s.email}`}>
-                {s.email}
-                <ArrowUpRight size={16} />
-              </a>
-            )}
-            {s.phone && <p>{s.phone}</p>}
+            <WhatsAppLink number={s.whatsapp} className="contact-address">
+              Chat on WhatsApp <ArrowUpRight size={16} />
+            </WhatsAppLink>
           </div>
           <div className="contact-form-wrap">
             {sent ? (
               <div className="success-panel" role="status">
                 <Check size={36} />
                 <h3>Your idea is in the inbox.</h3>
-                <p>Thanks for reaching out. Your message has been received.</p>
+                <p>Thanks for sharing your idea. We'll follow up on WhatsApp.</p>
                 <button
                   className="text-link"
                   onClick={() => {
@@ -606,15 +639,8 @@ export default function Portfolio() {
                     />
                   </label>
                   <label>
-                    Email address
-                    <input
-                      name="email"
-                      type="email"
-                      required
-                      maxLength={254}
-                      placeholder="you@company.com"
-                      autoComplete="email"
-                    />
+                    WhatsApp number
+                    <WhatsAppInput required />
                   </label>
                 </div>
                 <div className="form-row">

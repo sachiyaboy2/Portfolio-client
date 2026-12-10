@@ -1,4 +1,5 @@
 import "./project-shop.css";
+import { WhatsAppInput } from "./WhatsApp";
 import ProjectArt from "./ProjectArt";
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -192,7 +193,9 @@ function Purchase({ product, config, refresh, close }) {
     config?.page?.[id + "Description"] || description,
   ]);
   const source = plan === "source";
-  const card = source && config && config.checkout !== "invoice";
+  const [payByCard, setPayByCard] = useState(false);
+  const cardAvailable = source && config && config.checkout !== "invoice";
+  const card = cardAvailable && payByCard;
   async function submit(e) {
     e.preventDefault();
     if (sending.current) return;
@@ -227,8 +230,8 @@ function Purchase({ product, config, refresh, close }) {
         <h3>{source ? "Order received" : "Request received"}</h3>
         <p>
           {source
-            ? "The studio will email your invoice and arrange the licence and source handover."
-            : "The studio will review your requirements and reply by email."}
+            ? "The studio will send your invoice on WhatsApp and arrange the licence and source handover."
+            : "The studio will review your requirements and reply on WhatsApp."}
         </p>
         <small>Reference {result.ref}</small>
         <button className="button primary" onClick={close}>
@@ -273,6 +276,7 @@ function Purchase({ product, config, refresh, close }) {
         className="back-plan"
         onClick={() => {
           setPlan("");
+          setPayByCard(false);
           setError("");
           requestId.current = null;
         }}
@@ -325,25 +329,27 @@ function Purchase({ product, config, refresh, close }) {
         </label>
       </div>
       <label>
-        Email address
-        <input
-          name="email"
-          type="email"
-          required
-          maxLength="200"
-          autoComplete="email"
-        />
+        WhatsApp number
+        <WhatsAppInput required />
       </label>
+      {cardAvailable && (
+        <label>Payment method
+          <select value={payByCard ? "card" : "invoice"} onChange={e => setPayByCard(e.target.value === "card")}>
+            <option value="invoice">Invoice via WhatsApp</option>
+            <option value="card">Pay online with PayHere</option>
+          </select>
+        </label>
+      )}
       {card && (
         <>
           <label>
-            Phone
+            Billing email for PayHere
             <input
-              name="phone"
-              type="tel"
+              name="billingEmail"
+              type="email"
               required
-              maxLength="32"
-              autoComplete="tel"
+              maxLength="254"
+              autoComplete="email"
             />
           </label>
           <div className="two-fields">
@@ -442,7 +448,7 @@ function Receipt({ receiptKey }) {
           <small>Reference {status.ref}</small>
           {status.payment === "paid" && (
             <p>
-              The studio will contact you by email to arrange source delivery.
+              The studio will contact you on WhatsApp to arrange source delivery.
             </p>
           )}
           {status.payment === "pending" &&

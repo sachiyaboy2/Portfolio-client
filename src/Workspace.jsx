@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, RoundedBox, Line, OrbitControls } from "@react-three/drei";
+import { Float, RoundedBox, Line, OrbitControls, useTexture } from "@react-three/drei";
+import { SRGBColorSpace } from "three";
 function GlassLayers() {
   const layers = useRef();
   useFrame(({ clock }) => {
@@ -35,7 +36,15 @@ function GlassLayers() {
     </group>
   );
 }
-function Screen({ position = [0, 1, 0], rotation = [0, 0, 0], scale = 1 }) {
+function Display() {
+  const artwork = useTexture("/workspace-display.webp");
+  artwork.colorSpace = SRGBColorSpace;
+  return <mesh position={[0, 0, 0.078]}>
+    <planeGeometry args={[3.1, 1.83]} />
+    <meshBasicMaterial map={artwork} toneMapped={false} />
+  </mesh>;
+}
+function Screen({ position = [0, 1, 0], rotation = [0, 0, 0], scale = 1, main = false }) {
   return (
     <group position={position} rotation={rotation} scale={scale}>
       <RoundedBox args={[3.3, 2.05, 0.13]} radius={0.09}>
@@ -45,7 +54,7 @@ function Screen({ position = [0, 1, 0], rotation = [0, 0, 0], scale = 1 }) {
         <planeGeometry args={[3.1, 1.83]} />
         <meshBasicMaterial color="#0a1824" />
       </mesh>
-      {Array.from({ length: 9 }, (_, i) => (
+      {main ? <Display /> : Array.from({ length: 9 }, (_, i) => (
         <group key={i} position={[-1.35, 0.65 - i * 0.15, 0.09]}>
           <mesh position={[0.08, 0, 0]}>
             <planeGeometry args={[0.15, 0.025]} />
@@ -98,7 +107,7 @@ function Rig() {
         color="#63decf"
         lineWidth={1.4}
       />
-      <Screen position={[0.1, 0.85, -0.7]} />
+      <Screen position={[0.1, 0.85, -0.7]} main />
       <Screen
         position={[-2.05, 0.45, -0.1]}
         rotation={[0, 0.5, 0]}
@@ -141,11 +150,19 @@ function Rig() {
             roughness={0.3}
           />
         </RoundedBox>
-        {[-0.24, 0.24].map((y) => (
-          <mesh key={y} position={[0, y, 0.46]} rotation={[0, 0, 0]}>
-            <torusGeometry args={[0.19, 0.02, 8, 32]} />
-            <meshBasicMaterial color="#b299ff" />
-          </mesh>
+        {[-0.29, 0.29].map((y, index) => (
+          <group key={y} position={[0, y, 0.46]}>
+            <mesh>
+              <torusGeometry args={[0.205, 0.021, 8, 40]} />
+              <meshBasicMaterial color={index ? "#82efdb" : "#b299ff"} />
+            </mesh>
+            {Array.from({length: 7}, (_, i) => (
+              <mesh key={i} rotation={[0, 0, i * Math.PI * 2 / 7]}>
+                <circleGeometry args={[0.169, 8, 0.18, 0.55]} />
+                <meshStandardMaterial color="#507487" metalness={0.6} roughness={0.35} />
+              </mesh>
+            ))}
+          </group>
         ))}
       </group>
       <Float speed={1.7} rotationIntensity={0.4} floatIntensity={0.35}>
@@ -189,7 +206,7 @@ export default function Workspace() {
   return (
     <Canvas
       dpr={[1, 1.5]}
-      camera={{ position: [7, 5.2, 8], fov: 39 }}
+      camera={{ position: [3.9, 3.1, 7.3], fov: 38 }}
       gl={{ antialias: true, powerPreference: "low-power" }}
     >
       <ambientLight intensity={1.2} />
@@ -198,12 +215,14 @@ export default function Workspace() {
       <Rig />
       <GlassLayers />
       <OrbitControls
+        target={[0, 0.68, 0]}
+        enableDamping
         enableZoom={false}
         enablePan={false}
         minPolarAngle={0.8}
         maxPolarAngle={1.3}
-        minAzimuthAngle={0.2}
-        maxAzimuthAngle={1.1}
+        minAzimuthAngle={-0.45}
+        maxAzimuthAngle={0.95}
       />
     </Canvas>
   );

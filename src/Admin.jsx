@@ -1,3 +1,4 @@
+import { WhatsAppInput, WhatsAppLink } from "./WhatsApp";
 import CatalogEditor from "./CatalogEditor";
 import React, { useEffect, useState } from "react";
 import {
@@ -64,7 +65,7 @@ const definitions = {
     icon: Users,
     fields: [
       ["name", "Name"],
-      ["email", "Email", "email"],
+      ["whatsapp", "WhatsApp number", "tel"],
       ["company", "Company"],
       ["service", "Interested in"],
       [
@@ -82,7 +83,7 @@ const definitions = {
     fields: [
       ["title", "Project name"],
       ["clientName", "Client name"],
-      ["email", "Client email", "email"],
+      ["whatsapp", "Client WhatsApp number", "tel"],
       ["description", "Scope", "textarea"],
       [
         "status",
@@ -128,8 +129,7 @@ const definitions = {
       ["heroDescription", "Intro", "textarea"],
       ["about", "About Sachintha", "textarea"],
       ["availability", "Availability text"],
-      ["email", "Public contact email", "email"],
-      ["phone", "Public phone"],
+      ["whatsapp", "Studio WhatsApp number", "tel"],
       ["github", "GitHub URL", "url"],
       ["linkedin", "LinkedIn URL", "url"],
     ],
@@ -331,11 +331,11 @@ export default function Admin() {
     try {
       await write("/admin/leads", "POST", {
         name: item.name,
-        email: item.email,
+        whatsapp: item.whatsapp || "",
         company: item.company || "",
         service: item.service || "",
         status: "new",
-        notes: item.message,
+        notes: [item.message, !item.whatsapp && item.email && "Previous contact: " + item.email].filter(Boolean).join("\n\n"),
       });
       setNotice("Lead created. The original message remains in the inbox.");
     } catch (e) {
@@ -371,7 +371,8 @@ export default function Admin() {
         {section === "messages" && editing && (
           <div className="message-content">
             <h3>{editing.name}</h3>
-            <a href={`mailto:${editing.email}`}>{editing.email}</a>
+            {editing.whatsapp ? <WhatsAppLink number={editing.whatsapp}>Open WhatsApp · {editing.whatsapp}</WhatsAppLink>
+              : editing.email && <small>Previous contact · {editing.email}</small>}
             <small>
               {editing.company} · {editing.service}
             </small>
@@ -497,6 +498,12 @@ export default function Admin() {
                     onChange={upload}
                   />
                 </div>
+              ) : type === "tel" ? (
+                <>
+                  <WhatsAppInput value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} />
+                  {section !== "settings" && <WhatsAppLink number={editing?.whatsapp}>Open WhatsApp ↗</WhatsAppLink>}
+                  {section !== "settings" && !editing?.whatsapp && editing?.email && <small>Previous contact · {editing.email}</small>}
+                </>
               ) : (
                 <input
                   type={type === "list" ? "text" : type}
@@ -828,7 +835,7 @@ export default function Admin() {
                           >
                             <strong>{item.title || item.name}</strong>
                             <small>
-                              {item.email ||
+                              {item.whatsapp || item.email ||
                                 item.category ||
                                 item.quote?.slice(0, 80) ||
                                 item.description?.slice(0, 80) ||
