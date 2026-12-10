@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR-VEXA-API.example.com/api/:path*"
+      "destination": "https://portfolio-server-1-9v0f.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
